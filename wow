@@ -1,0 +1,65 @@
+my-racing-game/
+│
+├── index.html
+├── style.css
+└── game.js
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Racing Game</title>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+</head>
+<body>
+  <script src="game.js"></script>
+</body>
+</html>
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    physics: { default: 'arcade' },
+    scene: {
+        preload: preload,
+        create: create,
+        update: update
+    }
+};
+
+let car;
+const game = new Phaser.Game(config);
+
+function preload() {
+    this.load.image('car', 'https://i.imgur.com/YOURCAR.png'); // replace with your sprite
+}
+
+function create() {
+    car = this.physics.add.sprite(400, 300, 'car');
+    car.setCollideWorldBounds(true);
+    cursors = this.input.keyboard.createCursorKeys();
+}
+
+function update() {
+    if (cursors.left.isDown) car.angle -= 3;
+    if (cursors.right.isDown) car.angle += 3;
+    if (cursors.up.isDown) this.physics.velocityFromAngle(car.angle, 200, car.body.velocity);
+}
+const io = require("socket.io")(3000);
+
+io.on("connection", socket => {
+    console.log("A player connected:", socket.id);
+
+    socket.on("move", data => {
+        socket.broadcast.emit("playerMoved", { id: socket.id, ...data });
+    });
+});
+const socket = io("https://YOUR-SERVER.com");
+
+function update() {
+    socket.emit("move", { x: car.x, y: car.y, angle: car.angle });
+}
+
+socket.on("playerMoved", data => {
+    // Update the other player's car
+});
+https://yourusername.github.io/racing-game/
